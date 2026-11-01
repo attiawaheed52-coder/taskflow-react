@@ -1,0 +1,13 @@
+{
+  "users": [
+    {
+      "name": "saba",
+      "email": "saba@gmail.com",
+      "password": "saba00",
+      "role": "user",
+      "id": "7SWbcmyUdZ4"
+    }
+  ],
+  "tasks": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}
