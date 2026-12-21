@@ -1,0 +1,31 @@
+import { Sequelize } from "sequelize";
+import env from "dotenv";
+export interface DatabaseConfig {
+  host: string;
+  port: number;
+  database: string;
+  username: string;
+  password: string;
+  dialect: 'mysql';
+  pool: {
+    max: number;
+    min: number;
+    acquire: number;
+    idle: number;
+  };
+}
+
+env.config();
+
+const sequelize = new Sequelize(
+  process.env.DB_NAME!,
+  process.env.DB_USER!,
+  process.env.DB_PASSWORD!,
+  {
+    host: process.env.DB_HOST || "localhost",
+    dialect: "mysql",
+    logging: false,
+  }
+);
+
+export default sequelize;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { getTasks } from "../../core/services/task.service";
+import { api } from "../../core/services/api";
 
 import "./Profile.css";
 
@@ -33,7 +34,7 @@ function Profile() {
 
   useEffect(() => {
     const currentUser = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("user")
     );
 
     setUser(currentUser);
@@ -89,35 +90,33 @@ function Profile() {
     });
   };
 
-  const updateProfile = (e) => {
+  const updateProfile = async (e) => {
     e.preventDefault();
 
-    const updatedUser = {
-      ...user,
-      name: profileForm.name,
-      email: profileForm.email,
-    };
+    try {
+      const response = await api.put("/api/auth/profile", {
+        name: profileForm.name,
+        email: profileForm.email,
+      });
 
-    localStorage.setItem(
-      "currentUser",
-      JSON.stringify(updatedUser)
-    );
+      const updatedUser = response.data.user;
 
-    setUser(updatedUser);
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setUser(updatedUser);
 
-    setSuccessMessage(
-      "Profile Updated Successfully! 🎉"
-    );
+      setSuccessMessage("Profile Updated Successfully! 🎉");
 
-    setTimeout(() => {
-      setSuccessMessage(null);
-    }, 3000);
+      setTimeout(() => {
+        setSuccessMessage(null);
+      }, 3000);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem(
-      "currentUser"
-    );
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
 
     navigate("/login");
   };

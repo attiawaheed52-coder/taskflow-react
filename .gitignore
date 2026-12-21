@@ -7,7 +7,7 @@
 /bazel-out
 
 # Node
-/node_modules
+node_modules/
 npm-debug.log
 yarn-error.log
 
@@ -39,6 +39,9 @@ testem.log
 __screenshots__/
 
 # Local environment variables
+.env
+backend/.env
+backend/dist/
 !.env.example
 
 # System files

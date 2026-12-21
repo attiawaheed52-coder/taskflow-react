@@ -3,6 +3,12 @@ import "./Signup.css";
 import { Link, useNavigate } from "react-router-dom";
 import signupImage from "../../../assets/signup.jpg";
 import { API_BASE_URL, api } from "../../core/services/api";
+import CustomSelect from "../../shared/CustomSelect";
+
+const ROLE_OPTIONS = [
+  { value: "user", label: "User" },
+  { value: "admin", label: "Admin" },
+];
 
 function Signup() {
   const navigate = useNavigate();
@@ -53,17 +59,8 @@ function Signup() {
     }
 
     try {
-      const res = await api.get(
-        `/users?email=${encodeURIComponent(form.email.trim())}`
-      );
-
-      if (res.data.length > 0) {
-        setError("❌ Email already exists!");
-        return;
-      }
-
-      await api.post("/users", {
-        name: form.name,
+      await api.post("/api/auth/signup", {
+        name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
         role: form.role,
@@ -79,7 +76,12 @@ function Signup() {
 
     } catch (err) {
       console.error(err);
-      setError("Cannot connect to the API. Check that it is running and VITE_API_URL is correct.");
+      const message = err.response?.data?.message;
+      setError(
+        message
+          ? `❌ ${message}`
+          : "Cannot connect to the API. Check that it is running and VITE_API_URL is correct."
+      );
     }
   };
 
@@ -147,14 +149,13 @@ function Signup() {
                   onChange={handleChange}
                 />
 
-                <select
-                  name="role"
+                <CustomSelect
+                  variant="light"
                   value={form.role}
-                  onChange={handleChange}
-                >
-                  <option value="user">User</option>
-                  <option value="admin">Admin</option>
-                </select>
+                  onChange={(role) => setForm({ ...form, role })}
+                  options={ROLE_OPTIONS}
+                  placeholder="Select Role"
+                />
 
                 <input
                   type="password"

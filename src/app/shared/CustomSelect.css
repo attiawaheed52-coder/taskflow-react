@@ -1,0 +1,183 @@
+.tf-select {
+  position: relative;
+  width: 100%;
+}
+
+.tf-select button.tf-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.tf-select button.tf-select-trigger:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(124, 58, 237, 0.5);
+}
+
+.tf-select button.tf-select-trigger.is-open {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.2);
+}
+
+.tf-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tf-select-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tf-select-value {
+  color: #f8fafc;
+}
+
+.tf-select-placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.tf-select-arrow-wrap {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 12px;
+  padding-right: 4px;
+  color: #a78bfa;
+}
+
+.tf-select-arrow {
+  transition: transform 0.2s ease;
+}
+
+.tf-select-arrow.is-rotated {
+  transform: rotate(180deg);
+}
+
+.tf-select-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55), 0 0 20px rgba(124, 58, 237, 0.15);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: tfPopIn 0.16s ease-out;
+}
+
+.tf-select button.tf-select-option {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.tf-select button.tf-select-option:hover {
+  transform: none;
+  box-shadow: none;
+  background: rgba(124, 58, 237, 0.22);
+  color: #ffffff;
+}
+
+.tf-select button.tf-select-option.is-active {
+  background: rgba(124, 58, 237, 0.3);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tf-select-check {
+  color: #a78bfa;
+}
+
+/* Compact variant for table cells */
+.tf-select-compact {
+  min-width: 140px;
+}
+
+.tf-select-compact button.tf-select-trigger {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.tf-select-compact .tf-select-arrow-wrap {
+  padding-left: 10px;
+  padding-right: 2px;
+}
+
+.tf-select-compact button.tf-select-option {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* Light variant for Signup white card */
+.tf-select-light button.tf-select-trigger {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.tf-select-light .tf-select-value {
+  color: #0f172a;
+}
+
+.tf-select-light .tf-select-arrow-wrap {
+  color: #6d28d9;
+}
+
+.tf-select-light .tf-select-menu {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+}
+
+.tf-select-light button.tf-select-option {
+  color: #334155;
+}
+
+.tf-select-light button.tf-select-option:hover {
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.tf-select-light button.tf-select-option.is-active {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.tf-select-light .tf-select-check {
+  color: #6d28d9;
+}

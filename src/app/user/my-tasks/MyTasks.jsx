@@ -52,7 +52,10 @@ function MyTasks() {
       // FIX 2: Check karein ke task filter sahi se ho rahi hai ya nahi.
       // Agar db.json mein tasks ke andar user ka email nahi save kia hua, to ye empty return karega.
       const userTasks = data.filter(
-        (task) => task.email === currentUser?.email
+        (task) =>
+          task.userId === currentUser?.id ||
+          task.user?.email === currentUser?.email ||
+          task.email === currentUser?.email
       );
 
       // Aggr filter hone ke baad 0 tasks hain lekin total database mein data hai, 

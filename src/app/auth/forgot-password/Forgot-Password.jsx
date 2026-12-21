@@ -29,30 +29,10 @@ function ForgotPassword() {
     }
 
     try {
-      // FIND USER
-      const response = await api.get(
-        `/users?email=${encodeURIComponent(email.trim())}`
-      );
-
-      const users = response.data;
-
-      if (users.length === 0) {
-        setError("❌ Email not found");
-        return;
-      }
-
-      const user = users[0];
-
-      const updatedUser = {
-        ...user,
-        password: newPassword,
-      };
-
-      // UPDATE PASSWORD
-      await api.put(
-        `/users/${user.id}`,
-        updatedUser
-      );
+      await api.put("/api/auth/forgot-password", {
+        email: email.trim(),
+        newPassword,
+      });
 
       setSuccess(
         "✅ Password updated successfully"
@@ -65,7 +45,8 @@ function ForgotPassword() {
 
     } catch (err) {
       console.error(err);
-      setError("❌ Something went wrong");
+      const message = err.response?.data?.message;
+      setError(message ? `❌ ${message}` : "❌ Something went wrong");
     }
   };
 

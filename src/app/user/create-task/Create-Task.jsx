@@ -7,6 +7,20 @@ import {
   getTasks,
   addTask
 } from "../../../app/core/services/task.service";
+import CustomCalendar from "../../shared/CustomCalendar";
+import CustomSelect from "../../shared/CustomSelect";
+
+const STATUS_OPTIONS = [
+  { value: "Pending", label: "Pending", dot: "#f59e0b" },
+  { value: "Completed", label: "Completed", dot: "#10b981" },
+  { value: "Overdue", label: "Overdue", dot: "#ef4444" },
+];
+
+const PRIORITY_OPTIONS = [
+  { value: "High", label: "High", dot: "#ef4444" },
+  { value: "Medium", label: "Medium", dot: "#f59e0b" },
+  { value: "Low", label: "Low", dot: "#10b981" },
+];
 
 function CreateTask() {
 
@@ -47,26 +61,29 @@ function CreateTask() {
       const tasks = await getTasks();
 
       const userTasks = tasks.filter(
-        task => task.email === currentUser?.email
+        (task) =>
+          task.userId === currentUser?.id ||
+          task.user?.email === currentUser?.email ||
+          task.email === currentUser?.email
       );
 
       setTotalTasks(userTasks.length);
 
       setPendingTasks(
         userTasks.filter(
-          t => t.status === "Pending"
+          (t) => t.status?.toLowerCase() === "pending"
         ).length
       );
 
       setCompletedTasks(
         userTasks.filter(
-          t => t.status === "Completed"
+          (t) => t.status?.toLowerCase() === "completed"
         ).length
       );
 
       setOverdueTasks(
         userTasks.filter(
-          t => t.status === "Overdue"
+          (t) => t.status?.toLowerCase() === "overdue"
         ).length
       );
 
@@ -277,52 +294,25 @@ function CreateTask() {
               onChange={handleChange}
             />
 
-            <input
-              type="date"
-              name="dueDate"
+            <CustomCalendar
               value={form.dueDate}
-              onChange={handleChange}
+              onChange={(dueDate) => setForm({ ...form, dueDate })}
+              placeholder="Select Due Date"
             />
 
-            <select
-              name="status"
+            <CustomSelect
               value={form.status}
-              onChange={handleChange}
-            >
-              <option value="Pending">
-                Pending
-              </option>
+              onChange={(status) => setForm({ ...form, status })}
+              options={STATUS_OPTIONS}
+              placeholder="Select Status"
+            />
 
-              <option value="Completed">
-                Completed
-              </option>
-
-              <option value="Overdue">
-                Overdue
-              </option>
-            </select>
-
-            <select
-              name="priority"
+            <CustomSelect
               value={form.priority}
-              onChange={handleChange}
-            >
-              <option value="">
-                Select Priority
-              </option>
-
-              <option value="High">
-                High
-              </option>
-
-              <option value="Medium">
-                Medium
-              </option>
-
-              <option value="Low">
-                Low
-              </option>
-            </select>
+              onChange={(priority) => setForm({ ...form, priority })}
+              options={PRIORITY_OPTIONS}
+              placeholder="Select Priority"
+            />
 
             <button type="submit">
               Create Task

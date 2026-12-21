@@ -1,23 +1,18 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/users";
+import { api } from "./api";
 
 /* ==========================
-   GET ALL USERS
+   GET ALL USERS (ADMIN)
 ========================== */
 export const getUsers = async () => {
-  const response = await axios.get(API_URL);
-  return response.data;
+  const response = await api.get("/api/users");
+  return response.data.users;
 };
 
 /* ==========================
-   DELETE USER
+   DELETE USER (ADMIN)
 ========================== */
 export const deleteUser = async (id) => {
-  const response = await axios.delete(
-    `${API_URL}/${id}`
-  );
-
+  const response = await api.delete(`/api/users/${id}`);
   return response.data;
 };
 
@@ -25,14 +20,13 @@ export const deleteUser = async (id) => {
    CURRENT USER
 ========================== */
 export const getUser = () => {
-  return JSON.parse(
-    localStorage.getItem("user")
-  );
+  return JSON.parse(localStorage.getItem("user"));
 };
 
 /* ==========================
    LOGOUT
 ========================== */
 export const logout = () => {
+  localStorage.removeItem("token");
   localStorage.removeItem("user");
 };

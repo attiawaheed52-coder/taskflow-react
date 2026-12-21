@@ -2,6 +2,19 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./dashboard.css";
 import { getTasks, updateTask } from "../../app/core/services/task.service";
+import CustomSelect from "../../app/shared/CustomSelect";
+
+const STATUS_OPTIONS = [
+  { value: "Pending", label: "Pending", dot: "#f59e0b" },
+  { value: "Completed", label: "Completed", dot: "#10b981" },
+  { value: "Overdue", label: "Overdue", dot: "#ef4444" },
+];
+
+const PRIORITY_OPTIONS = [
+  { value: "High", label: "High", dot: "#ef4444" },
+  { value: "Medium", label: "Medium", dot: "#f59e0b" },
+  { value: "Low", label: "Low", dot: "#10b981" },
+];
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -29,9 +42,9 @@ function Dashboard() {
       const data = await getTasks();
       setTasks(data);
       setTotalTasks(data.length);
-      setPendingTasks(data.filter((t) => t.status === "Pending").length);
-      setCompletedTasks(data.filter((t) => t.status === "Completed").length);
-      setOverdueTasks(data.filter((t) => t.status === "Overdue").length);
+      setPendingTasks(data.filter((t) => t.status?.toLowerCase() === "pending").length);
+      setCompletedTasks(data.filter((t) => t.status?.toLowerCase() === "completed").length);
+      setOverdueTasks(data.filter((t) => t.status?.toLowerCase() === "overdue").length);
     } catch (error) {
       console.log(error);
     }
@@ -39,7 +52,7 @@ function Dashboard() {
 
   const changeStatus = async (task, status) => {
     try {
-      await updateTask(task.id, { ...task, status });
+      await updateTask(task.id, { status });
       loadTasks();
     } catch (error) {
       console.log(error);
@@ -48,7 +61,7 @@ function Dashboard() {
 
   const changePriority = async (task, priority) => {
     try {
-      await updateTask(task.id, { ...task, priority });
+      await updateTask(task.id, { priority });
       loadTasks();
     } catch (error) {
       console.log(error);
@@ -56,6 +69,7 @@ function Dashboard() {
   };
 
   const logout = () => {
+    localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.clear();
     window.location.replace("/login");
@@ -113,24 +127,20 @@ function Dashboard() {
                 <tr key={task.id}>
                   <td>{task.title}</td>
                   <td>
-                    <select
+                    <CustomSelect
+                      compact
                       value={task.status}
-                      onChange={(e) => changeStatus(task, e.target.value)}
-                    >
-                      <option>Pending</option>
-                      <option>Completed</option>
-                      <option>Overdue</option>
-                    </select>
+                      onChange={(status) => changeStatus(task, status)}
+                      options={STATUS_OPTIONS}
+                    />
                   </td>
                   <td>
-                    <select
+                    <CustomSelect
+                      compact
                       value={task.priority}
-                      onChange={(e) => changePriority(task, e.target.value)}
-                    >
-                      <option>High</option>
-                      <option>Medium</option>
-                      <option>Low</option>
-                    </select>
+                      onChange={(priority) => changePriority(task, priority)}
+                      options={PRIORITY_OPTIONS}
+                    />
                   </td>
                 </tr>
               ))}

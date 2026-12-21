@@ -1,5 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
+import {
+  deleteTask,
+  getTasks,
+  updateTask,
+} from "../../core/services/task.service";
+import { getUsers } from "../../core/services/user.service";
+import CustomSelect from "../../shared/CustomSelect";
+
+const STATUS_OPTIONS = [
+  { value: "Pending", label: "Pending", dot: "#f59e0b" },
+  { value: "Completed", label: "Completed", dot: "#10b981" },
+  { value: "Overdue", label: "Overdue", dot: "#ef4444" },
+];
 
 export default function AllTasks() {
   const navigate = useNavigate();
@@ -29,7 +42,7 @@ export default function AllTasks() {
 
   const groupTasksByEmail = (allTasks) => {
     const groups = allTasks.reduce((acc, task) => {
-      const email = task.email || "system.sync@taskflow.com";
+      const email = task.user?.email || task.email || "system.sync@taskflow.com";
       if (!acc[email]) {
         acc[email] = [];
       }
@@ -47,29 +60,24 @@ export default function AllTasks() {
 
   const loadAllGlobalTasks = async () => {
     try {
-      const res = await fetch("http://localhost:5000/tasks");
-      if (!res.ok) throw new Error("Server offline");
-      const data = await res.json();
+      const data = await getTasks();
       const taskList = data || [];
       setTasks(taskList);
       setTotalTasks(taskList.length);
       groupTasksByEmail(taskList);
     } catch (err) {
       console.error("Global tasks fetch error:", err);
-      const localTasks = JSON.parse(localStorage.getItem("tasks") || "[]");
-      setTasks(localTasks);
-      setTotalTasks(localTasks.length);
-      groupTasksByEmail(localTasks);
+      setTasks([]);
+      setTotalTasks(0);
+      setGroupedTasks([]);
     }
 
     try {
-      const res = await fetch("http://localhost:5000/users"); 
-      if (!res.ok) throw new Error("Server error");
-      const serverUsers = await res.json();
+      const serverUsers = await getUsers();
       setTotalUsers(serverUsers ? serverUsers.length : 0);
-    } catch {
-      const usersList = JSON.parse(localStorage.getItem("users") || "[]");
-      setTotalUsers(usersList.length);
+    } catch (err) {
+      console.error("Users fetch error:", err);
+      setTotalUsers(0);
     }
   };
 
@@ -85,8 +93,7 @@ export default function AllTasks() {
   const confirmDelete = async () => {
     setShowDeleteModal(false);
     try {
-      const res = await fetch(`http://localhost:5000/tasks/${taskToDeleteId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Direct wipe breakdown");
+      await deleteTask(taskToDeleteId);
       triggerToast("Task permanently deleted. 👍", "success");
       loadAllGlobalTasks();
       setTaskToDeleteId(null);
@@ -119,12 +126,7 @@ export default function AllTasks() {
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/tasks/${selectedTask.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(selectedTask),
-      });
-      if (!res.ok) throw new Error("PUT decline");
+      await updateTask(selectedTask.id, selectedTask);
       triggerToast("Task updated successfully! ✏️", "success");
       setIsEditing(false);
       loadAllGlobalTasks();
@@ -135,7 +137,8 @@ export default function AllTasks() {
   };
 
   const logout = () => {
-    localStorage.removeItem("token"); 
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     navigate("/login");
   };
 
@@ -228,16 +231,14 @@ export default function AllTasks() {
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <label style={{ color: "#cbd5e1", fontWeight: "600", fontSize: "14px" }}>Status</label>
-                  <select 
-                    name="status" 
-                    value={selectedTask.status || "Pending"} 
-                    onChange={handleInputChange}
-                    style={{ width: "100%", background: "#0f172a", border: "1px solid rgba(255, 255, 255, 0.15)", padding: "12px 16px", borderRadius: "12px", color: "white", fontSize: "15px", outline: "none" }}
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Overdue">Overdue</option>
-                  </select>
+                  <CustomSelect
+                    value={selectedTask.status || "Pending"}
+                    onChange={(status) =>
+                      setSelectedTask((prev) => ({ ...prev, status }))
+                    }
+                    options={STATUS_OPTIONS}
+                    placeholder="Select Status"
+                  />
                 </div>
 
                 <div style={{ display: "flex", gap: "14px", marginTop: "10px" }}>

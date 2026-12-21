@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import CustomCalendar from "../../shared/CustomCalendar";
+import CustomSelect from "../../shared/CustomSelect";
+
+const PRIORITY_OPTIONS = [
+  { value: "High", label: "High", dot: "#ef4444" },
+  { value: "Medium", label: "Medium", dot: "#f59e0b" },
+  { value: "Low", label: "Low", dot: "#10b981" },
+];
 import "./EditTask.css";
 
 import {
@@ -168,38 +176,26 @@ function EditTask() {
             <div className="input-group">
               <label>Due Date</label>
 
-              <input
-                type="date"
-                name="dueDate"
-                value={formData.dueDate}
-                onChange={handleChange}
+              <CustomCalendar
+                value={formData.dueDate || ""}
+                onChange={(dueDate) =>
+                  setFormData({ ...formData, dueDate })
+                }
+                placeholder="Select Due Date"
               />
             </div>
 
             <div className="input-group">
               <label>Priority</label>
 
-              <select
-                name="priority"
+              <CustomSelect
                 value={formData.priority}
-                onChange={handleChange}
-              >
-                <option value="">
-                  Select Priority
-                </option>
-
-                <option value="High">
-                  High
-                </option>
-
-                <option value="Medium">
-                  Medium
-                </option>
-
-                <option value="Low">
-                  Low
-                </option>
-              </select>
+                onChange={(priority) =>
+                  setFormData({ ...formData, priority })
+                }
+                options={PRIORITY_OPTIONS}
+                placeholder="Select Priority"
+              />
             </div>
 
             <button

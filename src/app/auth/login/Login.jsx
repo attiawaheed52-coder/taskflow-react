@@ -30,18 +30,14 @@ function Login() {
     }
 
     try {
-      const response = await api.get("/users");
-      const cleanEmail = form.email.trim().toLowerCase();
-      const user = response.data.find(
-        (u) => u.email?.trim().toLowerCase() === cleanEmail && u.password === form.password
-      );
+      const response = await api.post("/api/auth/login", {
+        email: form.email.trim(),
+        password: form.password,
+      });
 
-      if (!user) {
-        setError("❌ Invalid Credentials! Please try again.");
-        setTimeout(() => setError(""), 3000);
-        return;
-      }
+      const { token, user } = response.data;
 
+      localStorage.setItem("token", token);
       localStorage.setItem(
         "user",
         JSON.stringify({
@@ -64,10 +60,19 @@ function Login() {
       }, 1500);
     } catch (err) {
       console.error(err);
-      setError("Cannot connect to the API. Check that it is running and VITE_API_URL is correct.");
+      const message = err.response?.data?.message;
+      setError(
+        message
+          ? `❌ ${message}`
+          : "Cannot connect to the API. Check that it is running and VITE_API_URL is correct."
+      );
+      if (message) {
+        setTimeout(() => setError(""), 3000);
+      }
     }
   };
  const logout = () => {
+  localStorage.removeItem("token");
   localStorage.removeItem("user");
   navigate("/login", { replace: true });
 };

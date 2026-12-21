@@ -43,6 +43,8 @@
   flex-direction: row !important;
   align-items: center !important;
   gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   height: 100% !important;
 }
 
@@ -161,6 +163,7 @@
 .right-auth {
   flex: 1;
   width: 100%;
+  height: auto !important;
   min-height: 600px;
   background: #ffffff !important;
   border-radius: 30px;

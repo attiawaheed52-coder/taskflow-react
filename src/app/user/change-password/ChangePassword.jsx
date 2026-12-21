@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { getTasks } from "../../core/services/task.service";
+import { api } from "../../core/services/api";
 
 import "./ChangePassword.css";
 
@@ -36,7 +37,7 @@ function ChangePassword() {
 
   useEffect(() => {
     const currentUser = JSON.parse(
-      localStorage.getItem("currentUser")
+      localStorage.getItem("user")
     );
 
     setUser(currentUser);
@@ -92,7 +93,7 @@ function ChangePassword() {
     }, 3000);
   };
 
-  const changePassword = (e) => {
+  const changePassword = async (e) => {
     e.preventDefault();
 
     setSuccessMessage(null);
@@ -110,47 +111,33 @@ function ChangePassword() {
       return;
     }
 
-    const currentUser = JSON.parse(
-      localStorage.getItem("currentUser")
-    );
+    try {
+      await api.put("/api/auth/change-password", {
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
 
-    if (
-      !currentUser ||
-      passwordForm.currentPassword !==
-        currentUser.password
-    ) {
-      setErrorMessage(
-        "Current Password Incorrect! ❌"
+      setSuccessMessage(
+        "Password Updated Successfully! 🔑"
       );
 
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+      });
+
       clearMessagesAfterDelay();
-      return;
+    } catch (err) {
+      setErrorMessage(
+        err.response?.data?.message || "Failed to update password! ❌"
+      );
+      clearMessagesAfterDelay();
     }
-
-    currentUser.password =
-      passwordForm.newPassword;
-
-    localStorage.setItem(
-      "currentUser",
-      JSON.stringify(currentUser)
-    );
-
-    setSuccessMessage(
-      "Password Updated Successfully! 🔑"
-    );
-
-    setPasswordForm({
-      currentPassword: "",
-      newPassword: "",
-    });
-
-    clearMessagesAfterDelay();
   };
 
   const logout = () => {
-    localStorage.removeItem(
-      "currentUser"
-    );
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
 
     navigate("/login");
   };
