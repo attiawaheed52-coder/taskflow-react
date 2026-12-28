@@ -17,6 +17,7 @@ const handleControllerError = (res: Response, error: unknown): void => {
     return;
   }
 
+  console.error(error);
   res.status(500).json({ message: "Internal server error" });
 };
 
