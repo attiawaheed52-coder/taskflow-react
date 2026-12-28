@@ -22,8 +22,8 @@ const handleControllerError = (res: Response, error: unknown): void => {
 
 export const signup = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, email, password, role } = req.body;
-    const user = await signupUser({ name, email, password, role });
+    const { name, email, password } = req.body;
+    const user = await signupUser({ name, email, password, role: "user" });
 
     res.status(201).json({
       message: "User registered successfully",
